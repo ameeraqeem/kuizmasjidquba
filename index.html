@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz Sirah – Stesen Masjid Quba'</title>
+<style>
+  :root{
+    --pasir:#f4e4c1; --pasir2:#e8cf98; --coklat:#7a4b1e; --hijau:#1f6f4a; --hijau2:#2e9b68;
+    --emas:#d4a017; --merah:#c0392b; --putih:#fffdf7; --teks:#3b2a14;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--teks);
+    background:linear-gradient(180deg,#fbe9c4 0%,#f1cf8e 60%,#d9a95f 100%);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    font-size:clamp(14px,2.2vh,22px);
+  }
+  /* bukit pasir latar */
+  body::before,body::after{content:"";position:fixed;left:-10%;width:120%;border-radius:50%;z-index:0}
+  body::before{bottom:-30vh;height:45vh;background:#c99248;opacity:.55}
+  body::after{bottom:-36vh;height:45vh;background:#b07a35;opacity:.55}
+  .kad{
+    position:relative;z-index:1;width:min(94vw,1100px);max-height:94vh;overflow:auto;
+    background:var(--putih);border-radius:22px;padding:3vh 3.2vw;
+    box-shadow:0 10px 40px rgba(90,50,10,.35);border:4px solid var(--emas);
+  }
+  .kepala{display:flex;align-items:center;gap:1.2vw;margin-bottom:2vh}
+  .kubah{width:clamp(48px,8vh,80px);flex:none}
+  .kepala h1{font-size:1.5em;color:var(--hijau);line-height:1.15}
+  .kepala p{font-size:.85em;color:var(--coklat);font-weight:600}
+  .skrin{display:none}
+  .skrin.aktif{display:block;animation:muncul .35s ease}
+  @keyframes muncul{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  label{display:block;font-weight:700;margin:1.4vh 0 .6vh}
+  input{width:100%;font-size:1.1em;padding:1.2vh 1vw;border:3px solid var(--pasir2);border-radius:12px;background:#fffaf0}
+  input:focus{outline:none;border-color:var(--hijau2)}
+  .btn{
+    display:inline-block;border:none;cursor:pointer;font-weight:800;font-size:1.15em;
+    padding:1.6vh 3vw;border-radius:14px;background:var(--hijau);color:#fff;
+    box-shadow:0 5px 0 #124a30;transition:transform .1s;margin-top:2.4vh
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #124a30}
+  .btn.kecil{font-size:.85em;padding:1vh 1.6vw;background:var(--coklat);box-shadow:0 4px 0 #4e2f10}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .arahan{background:var(--pasir);border-left:6px solid var(--emas);padding:1.4vh 1.2vw;border-radius:10px;margin-top:1.5vh}
+  /* bar kemajuan */
+  .info{display:flex;justify-content:space-between;font-weight:700;color:var(--coklat);margin-bottom:1vh}
+  .bar{height:1.4vh;background:var(--pasir);border-radius:99px;overflow:hidden;margin-bottom:2.2vh}
+  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hijau2),var(--emas));transition:width .4s}
+  .soalan{font-size:1.35em;font-weight:800;line-height:1.35;margin-bottom:2.2vh}
+  .pilihan{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw}
+  .pil{
+    display:flex;align-items:center;gap:1vw;text-align:left;cursor:pointer;
+    font-size:1.05em;font-weight:600;color:var(--teks);
+    background:#fff8e8;border:3px solid var(--pasir2);border-radius:16px;padding:1.8vh 1.2vw;
+    transition:transform .1s,border-color .2s,background .2s
+  }
+  .pil:hover:not(:disabled){transform:scale(1.02);border-color:var(--hijau2)}
+  .pil .huruf{
+    flex:none;width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;
+    background:var(--hijau);color:#fff;font-weight:900
+  }
+  .pil.betul{background:#dff5e8;border-color:var(--hijau2)}
+  .pil.betul .huruf{background:var(--hijau2)}
+  .pil.salah{background:#fbe2df;border-color:var(--merah)}
+  .pil.salah .huruf{background:var(--merah)}
+  .pil:disabled{cursor:default}
+  .maklum{margin-top:2vh;padding:1.5vh 1.2vw;border-radius:12px;font-weight:600;display:none}
+  .maklum.ok{display:block;background:#dff5e8;border:2px solid var(--hijau2)}
+  .maklum.no{display:block;background:#fbe2df;border:2px solid var(--merah)}
+  .kanan{text-align:right}
+  /* keputusan */
+  .markah{font-size:3.6em;font-weight:900;color:var(--hijau);text-align:center;line-height:1}
+  .bintang{text-align:center;font-size:2.4em;letter-spacing:.2em;margin:1vh 0}
+  .pesan{text-align:center;font-size:1.2em;font-weight:700;margin-bottom:2vh}
+  .ringkas{display:grid;grid-template-columns:repeat(10,1fr);gap:.6vw;margin:1.5vh 0}
+  .ringkas div{text-align:center;padding:1vh 0;border-radius:10px;font-weight:800;color:#fff}
+  .ringkas .y{background:var(--hijau2)} .ringkas .n{background:var(--merah)}
+  .kbat{background:var(--pasir);border-radius:14px;padding:1.6vh 1.4vw;margin-top:2vh}
+  .kbat h3{color:var(--coklat);margin-bottom:1vh}
+  .kbat ol{padding-left:1.4em} .kbat li{margin:.8vh 0;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin-top:1.5vh}
+  td,th{border:2px solid var(--pasir2);padding:.8vh .8vw;text-align:center}
+  th{background:var(--hijau);color:#fff}
+  .tengah{text-align:center}
+  @media (max-aspect-ratio:1/1){.pilihan{grid-template-columns:1fr}.ringkas{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="kad">
+  <div class="kepala">
+    <svg class="kubah" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="20" y="55" width="60" height="38" rx="3" fill="#fffdf7" stroke="#7a4b1e" stroke-width="3"/>
+      <path d="M28 56 Q50 18 72 56 Z" fill="#1f6f4a" stroke="#124a30" stroke-width="2"/>
+      <rect x="8" y="30" width="9" height="63" fill="#fffdf7" stroke="#7a4b1e" stroke-width="3"/>
+      <path d="M7 31 L12.5 18 L18 31 Z" fill="#1f6f4a"/>
+      <rect x="83" y="30" width="9" height="63" fill="#fffdf7" stroke="#7a4b1e" stroke-width="3"/>
+      <path d="M82 31 L87.5 18 L93 31 Z" fill="#1f6f4a"/>
+      <path d="M42 93 V76 Q50 66 58 76 V93" fill="#d4a017"/>
+      <path d="M50 22 a5 5 0 1 0 4 -6 a4 4 0 1 1 -4 6" fill="#d4a017"/>
+    </svg>
+    <div>
+      <h1>Kuiz Sirah: Hijrah Membawa Berkah</h1>
+      <p>Stesen Masjid Quba' – Jejak Sirah Rasulullah SAW · Pendidikan Islam Tahun 5</p>
+    </div>
+  </div>
+
+  <!-- SKRIN SOALAN -->
+  <section id="skSoalan" class="skrin aktif">
+    <div class="info"><span id="noSoalan">Soalan 1 / 10</span><span id="skorSemasa">Markah: 0</span></div>
+    <div class="bar"><span id="barIsi"></span></div>
+    <div class="soalan" id="teksSoalan"></div>
+    <div class="pilihan" id="pilihan"></div>
+    <div class="maklum" id="maklum"></div>
+    <div class="kanan"><button class="btn" id="btnSeterusnya" disabled>Seterusnya ▶</button></div>
+  </section>
+
+  <!-- SKRIN KEPUTUSAN -->
+  <section id="skKeputusan" class="skrin">
+    <div class="markah" id="markahAkhir">0 / 10</div>
+    <div class="bintang" id="bintang"></div>
+    <div class="pesan" id="pesan"></div>
+    <div class="ringkas" id="ringkas"></div>
+    <div class="kbat">
+      <h3>💬 Soalan KBAT (bincang secara lisan bersama guru)</h3>
+      <ol>
+        <li>Mengapakah Rasulullah SAW mengutamakan pembinaan masjid ketika berada di Quba'?</li>
+        <li>Apakah yang mungkin berlaku kepada masyarakat jika tiada tempat untuk mereka berkumpul dan beribadah?</li>
+        <li>Bagaimanakah kamu boleh mencontohi semangat Rasulullah SAW dalam membina masyarakat yang bersatu padu?</li>
+      </ol>
+    </div>
+    <div class="tengah">
+      <button class="btn" id="btnSemula">↻ Main Semula</button>
+      <button class="btn kecil" id="btnSkema">Skema Guru</button>
+    </div>
+    <div id="skema" style="display:none"></div>
+  </section>
+</div>
+
+<script>
+const SOALAN = [
+  {s:"Apakah nama masjid yang dibina oleh Rasulullah SAW ketika tiba di kawasan Quba'?",
+   p:["Masjidil Haram","Masjid Quba'","Masjid Nabawi","Masjidil Aqsa"], j:1,
+   e:"Masjid Quba' ialah masjid yang dibina oleh Rasulullah SAW ketika singgah di Quba' semasa hijrah."},
+  {s:"Di manakah terletaknya Masjid Quba'?",
+   p:["Makkah","Taif","Madinah","Syam"], j:2,
+   e:"Quba' terletak di pinggir kota Madinah."},
+  {s:"Siapakah yang memulakan pembinaan Masjid Quba'?",
+   p:["Abu Bakar al-Siddiq","Umar al-Khattab","Rasulullah SAW","Ali bin Abi Talib"], j:2,
+   e:"Rasulullah SAW sendiri memulakan pembinaan Masjid Quba' dan dibantu oleh para sahabat."},
+  {s:"Mengapakah Rasulullah SAW singgah di Quba' sebelum memasuki Madinah?",
+   p:["Untuk berehat dan bertemu penduduk Islam di sana","Untuk berniaga","Untuk mencari tempat tinggal di Makkah","Untuk berperang"], j:0,
+   e:"Baginda berehat selepas perjalanan jauh dan bertemu penduduk Islam di Quba'."},
+  {s:"Apakah tindakan Rasulullah SAW ketika berada di Quba'?",
+   p:["Membina istana","Membina masjid","Membina pasar","Membina kubu peperangan"], j:1,
+   e:"Ketika di Quba', Rasulullah SAW membina masjid."},
+  {s:"Apakah kepentingan pembinaan Masjid Quba' kepada umat Islam?",
+   p:["Tempat menyimpan harta","Tempat berkumpul untuk berniaga sahaja","Tempat beribadah dan mengukuhkan hubungan umat Islam","Tempat menjalankan peperangan"], j:2,
+   e:"Masjid menjadi tempat beribadah dan mengeratkan hubungan sesama umat Islam."},
+  {s:"Apakah nilai yang ditunjukkan oleh Rasulullah SAW melalui usaha membina Masjid Quba'?",
+   p:["Sombong dan bangga diri","Bekerjasama dan mengutamakan agama","Mementingkan diri sendiri","Mudah berputus asa"], j:1,
+   e:"Baginda bekerjasama dengan para sahabat dan mengutamakan agama."},
+  {s:"Apakah pengajaran yang boleh diambil daripada tindakan Rasulullah SAW membina masjid ketika hijrah?",
+   p:["Mengutamakan pembangunan rohani dan ibadah","Mengutamakan kemewahan hidup","Mengelakkan hubungan sesama manusia","Mementingkan kekayaan"], j:0,
+   e:"Kita perlu mengutamakan pembangunan rohani dan ibadah."},
+  {s:"Jika kamu berpindah ke tempat baharu, apakah tindakan yang boleh dicontohi daripada Rasulullah SAW?",
+   p:["Tidak mempedulikan masyarakat","Membina hubungan baik dan mengimarahkan masjid","Mengasingkan diri daripada orang lain","Tidak mahu membantu masyarakat"], j:1,
+   e:"Contohi Rasulullah SAW dengan membina hubungan baik dan mengimarahkan masjid."},
+  {s:"Mengapakah kita perlu mencontohi usaha Rasulullah SAW membina Masjid Quba' dalam kehidupan hari ini?",
+   p:["Supaya dipandang hebat","Supaya mendapat pujian manusia","Supaya masjid menjadi pusat ibadah, ilmu dan perpaduan umat Islam","Supaya dapat mengelakkan tanggungjawab"], j:2,
+   e:"Masjid berperanan sebagai pusat ibadah, ilmu dan perpaduan umat Islam."}
+];
+const HURUF = ["A","B","C","D"];
+let idx = 0, skor = 0, rekod = [];
+const $ = id => document.getElementById(id);
+
+function tunjuk(id){
+  document.querySelectorAll(".skrin").forEach(s=>s.classList.remove("aktif"));
+  $(id).classList.add("aktif");
+}
+
+// bunyi ringkas tanpa fail luar
+let ctx;
+function bunyi(betul){
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    const nota = betul ? [523,659,784] : [300,220];
+    nota.forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type = betul ? "triangle" : "sawtooth"; o.frequency.value=f;
+      g.gain.setValueAtTime(.15,ctx.currentTime+i*.12);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.12+.25);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime+i*.12); o.stop(ctx.currentTime+i*.12+.26);
+    });
+  }catch(e){}
+}
+
+function paparSoalan(){
+  const q = SOALAN[idx];
+  $("noSoalan").textContent = `Soalan ${idx+1} / ${SOALAN.length}`;
+  $("skorSemasa").textContent = `Markah: ${skor}`;
+  $("barIsi").style.width = (idx/SOALAN.length*100)+"%";
+  $("teksSoalan").textContent = `${idx+1}. ${q.s}`;
+  $("maklum").className = "maklum"; $("maklum").textContent = "";
+  $("btnSeterusnya").disabled = true;
+  $("btnSeterusnya").textContent = idx === SOALAN.length-1 ? "Lihat Keputusan ▶" : "Seterusnya ▶";
+  const box = $("pilihan"); box.innerHTML = "";
+  q.p.forEach((teks,i)=>{
+    const b = document.createElement("button");
+    b.className = "pil";
+    b.innerHTML = `<span class="huruf">${HURUF[i]}</span><span></span>`;
+    b.lastChild.textContent = teks;
+    b.onclick = ()=>jawab(i);
+    box.appendChild(b);
+  });
+}
+
+function jawab(i){
+  const q = SOALAN[idx], butang = $("pilihan").children;
+  [...butang].forEach(b=>b.disabled=true);
+  const betul = i === q.j;
+  butang[q.j].classList.add("betul");
+  if(!betul) butang[i].classList.add("salah");
+  if(betul) skor++;
+  rekod[idx] = {pilih:i, betul};
+  bunyi(betul);
+  const m = $("maklum");
+  m.className = "maklum " + (betul ? "ok" : "no");
+  m.textContent = (betul ? "✅ Tahniah, jawapan betul! " : `❌ Jawapan tepat ialah ${HURUF[q.j]}. `) + q.e;
+  $("skorSemasa").textContent = `Markah: ${skor}`;
+  $("btnSeterusnya").disabled = false;
+}
+
+function keputusan(){
+  $("barIsi").style.width = "100%";
+  $("markahAkhir").textContent = `${skor} / ${SOALAN.length}`;
+  const b = skor>=9?3:skor>=6?2:skor>=3?1:0;
+  $("bintang").textContent = "⭐".repeat(b) + "☆".repeat(3-b);
+  $("pesan").textContent = skor===10 ? "MasyaAllah, cemerlang! Semua jawapan betul."
+    : skor>=7 ? "Syabas! Kamu sangat memahami kisah Masjid Quba'."
+    : skor>=4 ? "Bagus! Teruskan usaha, baca semula kisah hijrah di stesen ini."
+    : "Jangan putus asa! Jelajah semula stesen Masjid Quba' dan cuba lagi.";
+  $("ringkas").innerHTML = rekod.map((r,i)=>`<div class="${r.betul?'y':'n'}">${i+1}</div>`).join("");
+  $("skema").style.display = "none";
+  tunjuk("skKeputusan");
+}
+
+function binaSkema(){
+  let h = `<table><tr><th>Bil.</th><th>Jawapan</th><th>Pilihan murid</th><th>Bil.</th><th>Jawapan</th><th>Pilihan murid</th></tr>`;
+  for(let i=0;i<5;i++){
+    const a=i, c=i+5;
+    h += `<tr><td>${a+1}</td><td><b>${HURUF[SOALAN[a].j]}</b></td><td>${HURUF[rekod[a].pilih]} ${rekod[a].betul?'✅':'❌'}</td>
+          <td>${c+1}</td><td><b>${HURUF[SOALAN[c].j]}</b></td><td>${HURUF[rekod[c].pilih]} ${rekod[c].betul?'✅':'❌'}</td></tr>`;
+  }
+  return h + "</table>";
+}
+
+function mula(){ idx=0; skor=0; rekod=[]; paparSoalan(); tunjuk("skSoalan"); }
+$("btnSeterusnya").onclick = ()=>{ idx++; idx<SOALAN.length ? paparSoalan() : keputusan(); };
+$("btnSemula").onclick = mula;
+mula();
+$("btnSkema").onclick = ()=>{
+  const s=$("skema"); s.innerHTML = binaSkema();
+  s.style.display = s.style.display==="none" ? "block" : "none";
+};
+</script>
+</body>
+</html>
